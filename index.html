@@ -1,32 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="no">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Filmklubben</title>
 <style>
-body{font-family:Arial;margin:0;background:#17121f;color:white}
-header{text-align:center;padding:40px 20px;background:linear-gradient(135deg,#7b2cbf,#240046)}
-main{max-width:900px;margin:30px auto;padding:0 15px}
-input,select,button{padding:11px;margin:5px;border:0;border-radius:6px}
-input{width:250px}button{background:#e0aaff;cursor:pointer}
-#filmer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px}
-.kort{background:#261936;padding:18px;border-radius:12px}
-h2{color:#e0aaff}
+:root{--blue:#193b5a;--light:#f5f7fa;--text:#17202a;--muted:#667085;--line:#e4e7ec}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+header{background:var(--blue);color:white;padding:58px 20px;text-align:center}
+header h1{margin:0 0 10px;font-size:42px}header p{margin:0;color:#d9e5ef;font-size:18px}
+main{max-width:1050px;margin:38px auto;padding:0 20px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 28px}
+input,select{background:white;border:1px solid var(--line);border-radius:8px;padding:13px;font-size:15px}
+input{flex:1;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card,.program{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 3px 12px #17202a0b}
+.card h3{margin:0 0 10px;font-size:20px}.meta{color:var(--muted);line-height:1.6}
+button{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#28577e}.program{margin-top:18px}
+.program p{border-bottom:1px solid var(--line);padding:10px 0;margin:0}
+h2{margin-top:40px;font-size:25px}
+.empty{color:var(--muted)}
+@media(max-width:600px){header h1{font-size:34px}main{margin-top:25px}}
 </style>
 </head>
 <body>
-<header><h1>Filmklubben</h1>
-<p>Finn filmer og lag et filmklubbprogram.</p></header>
+<header>
+  <h1>Filmklubben</h1>
+  <p>Finn filmer, oppdag nye favoritter og planlegg neste filmkveld.</p>
+</header>
+
 <main>
-<h2>Filmbibliotek</h2>
-<input id="sok" placeholder="Søk etter tittel">
-<select id="sjanger"><option value="">Alle sjangre</option></select>
-<select id="aar"><option value="">Alle år</option></select>
-<div id="filmer"></div>
-<h2>Mitt filmklubbprogram</h2>
-<div id="program">Ingen filmer valgt ennå.</div>
+  <h2>Filmbibliotek</h2>
+  <div class="toolbar">
+    <input id="sok" placeholder="Søk etter filmtittel …">
+    <select id="sjanger"><option value="">Alle sjangre</option></select>
+    <select id="aar"><option value="">Alle år</option></select>
+  </div>
+
+  <div id="filmer" class="grid"></div>
+
+  <h2>Filmklubbprogram</h2>
+  <div id="program" class="program">
+    <p class="empty">Du har ikke valgt noen filmer ennå.</p>
+  </div>
 </main>
+
 <script>
 const filmer=[
 {t:"Parasite",r:"Bong Joon-ho",a:2019,s:"Drama"},
@@ -36,15 +55,25 @@ const filmer=[
 {t:"Before Sunrise",r:"Richard Linklater",a:1995,s:"Romantikk"}
 ];
 let program=[];
-const sok=document.querySelector("#sok"), sj=document.querySelector("#sjanger"), aar=document.querySelector("#aar");
-[...new Set(filmer.map(x=>x.s))].forEach(x=>sj.innerHTML+=`<option>${x}</option>`);
-[...new Set(filmer.map(x=>x.a))].sort().forEach(x=>aar.innerHTML+=`<option>${x}</option>`);
+const $=id=>document.getElementById(id);
+[...new Set(filmer.map(x=>x.s))].sort().forEach(x=>$("sjanger").innerHTML+=`<option>${x}</option>`);
+[...new Set(filmer.map(x=>x.a))].sort().forEach(x=>$("aar").innerHTML+=`<option>${x}</option>`);
+
 function vis(){
-let q=sok.value.toLowerCase(), f=filmer.filter(x=>x.t.toLowerCase().includes(q)&&(!sj.value||x.s==sj.value)&&(!aar.value||x.a==aar.value));
-document.querySelector("#filmer").innerHTML=f.map(x=>`<article class="kort"><h3>${x.t}</h3><p>${x.r} · ${x.a}</p><p>Sjanger: ${x.s}</p><button onclick="legg('${x.t}')">Legg til program</button></article>`).join("")||"<p>Ingen filmer funnet.</p>";
+ const q=$("sok").value.toLowerCase(),s=$("sjanger").value,a=$("aar").value;
+ const liste=filmer.filter(x=>x.t.toLowerCase().includes(q)&&(!s||x.s==s)&&(!a||x.a==a));
+ $("filmer").innerHTML=liste.length?liste.map(x=>`
+ <article class="card"><h3>${x.t}</h3>
+ <div class="meta">${x.r}<br>${x.a} · ${x.s}</div><br>
+ <button onclick="legg('${x.t}')">Legg til program</button></article>`).join("")
+ :'<p class="empty">Ingen filmer passer søket.</p>';
 }
-function legg(t){if(!program.includes(t))program.push(t);document.querySelector("#program").innerHTML=program.map((x,i)=>`${i+1}. ${x}`).join("<br>")}
-sok.oninput=sj.onchange=aar.onchange=vis;vis();
+function legg(t){
+ if(!program.includes(t))program.push(t);
+ $("program").innerHTML=program.map((x,i)=>`<p>${i+1}. ${x}</p>`).join("");
+}
+$("sok").oninput=$("sjanger").onchange=$("aar").onchange=vis;
+vis();
 </script>
 </body>
 </html>
