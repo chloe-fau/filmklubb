@@ -1,82 +1,50 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Filmklubben</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #17121f;
-      color: white;
-      text-align: center;
-    }
-
-    header {
-      padding: 70px 20px;
-      background: linear-gradient(135deg, #7b2cbf, #240046);
-    }
-
-    h1 {
-      font-size: 48px;
-      margin-bottom: 10px;
-    }
-
-    h2 {
-      color: #e0aaff;
-    }
-
-    section {
-      max-width: 700px;
-      margin: 40px auto;
-      padding: 30px;
-    }
-
-    .kort {
-      background: #261936;
-      border-radius: 15px;
-      padding: 25px;
-      box-shadow: 0 5px 20px #0005;
-    }
-
-    .knapp {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 14px 24px;
-      background: #e0aaff;
-      color: #17121f;
-      text-decoration: none;
-      border-radius: 8px;
-      font-weight: bold;
-    }
-
-    footer {
-      padding: 25px;
-      color: #c9b6d9;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filmklubben</title>
+<style>
+body{font-family:Arial;margin:0;background:#17121f;color:white}
+header{text-align:center;padding:40px 20px;background:linear-gradient(135deg,#7b2cbf,#240046)}
+main{max-width:900px;margin:30px auto;padding:0 15px}
+input,select,button{padding:11px;margin:5px;border:0;border-radius:6px}
+input{width:250px}button{background:#e0aaff;cursor:pointer}
+#filmer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px}
+.kort{background:#261936;padding:18px;border-radius:12px}
+h2{color:#e0aaff}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Filmklubben</h1>
-    <p>Gode filmer, hyggelige mennesker og interessante samtaler.</p>
-  </header>
-
-  <section>
-    <div class="kort">
-      <h2>Neste filmkveld</h2>
-      <h3>Filmkveld kommer snart</h3>
-      <p>Vi møtes for å se en spennende film og diskutere den sammen etterpå.</p>
-      <p><strong>Dato:</strong> Kommer snart</p>
-      <p><strong>Sted:</strong> Kommer snart</p>
-      <a class="knapp" href="mailto:din-epost@example.com">Meld din interesse</a>
-    </div>
-  </section>
-
-  <footer>
-    © 2026 Filmklubben
-  </footer>
+<header><h1>Filmklubben</h1>
+<p>Finn filmer og lag et filmklubbprogram.</p></header>
+<main>
+<h2>Filmbibliotek</h2>
+<input id="sok" placeholder="Søk etter tittel">
+<select id="sjanger"><option value="">Alle sjangre</option></select>
+<select id="aar"><option value="">Alle år</option></select>
+<div id="filmer"></div>
+<h2>Mitt filmklubbprogram</h2>
+<div id="program">Ingen filmer valgt ennå.</div>
+</main>
+<script>
+const filmer=[
+{t:"Parasite",r:"Bong Joon-ho",a:2019,s:"Drama"},
+{t:"The Godfather",r:"Francis Ford Coppola",a:1972,s:"Krim"},
+{t:"Spirited Away",r:"Hayao Miyazaki",a:2001,s:"Animasjon"},
+{t:"Get Out",r:"Jordan Peele",a:2017,s:"Skrekk"},
+{t:"Before Sunrise",r:"Richard Linklater",a:1995,s:"Romantikk"}
+];
+let program=[];
+const sok=document.querySelector("#sok"), sj=document.querySelector("#sjanger"), aar=document.querySelector("#aar");
+[...new Set(filmer.map(x=>x.s))].forEach(x=>sj.innerHTML+=`<option>${x}</option>`);
+[...new Set(filmer.map(x=>x.a))].sort().forEach(x=>aar.innerHTML+=`<option>${x}</option>`);
+function vis(){
+let q=sok.value.toLowerCase(), f=filmer.filter(x=>x.t.toLowerCase().includes(q)&&(!sj.value||x.s==sj.value)&&(!aar.value||x.a==aar.value));
+document.querySelector("#filmer").innerHTML=f.map(x=>`<article class="kort"><h3>${x.t}</h3><p>${x.r} · ${x.a}</p><p>Sjanger: ${x.s}</p><button onclick="legg('${x.t}')">Legg til program</button></article>`).join("")||"<p>Ingen filmer funnet.</p>";
+}
+function legg(t){if(!program.includes(t))program.push(t);document.querySelector("#program").innerHTML=program.map((x,i)=>`${i+1}. ${x}`).join("<br>")}
+sok.oninput=sj.onchange=aar.onchange=vis;vis();
+</script>
 </body>
 </html>
-
